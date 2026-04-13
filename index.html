@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinkulus App — Layout Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: #000000;
+    color: #1A1A2E;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .header-section {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .logo {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #661E91, #B864EB);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    color: #6B6B8A;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 14px;
+    border-radius: 50px;
+    background: rgba(123, 47, 191, 0.1);
+    color: #7B2FBF;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .design-system {
+    max-width: 900px;
+    margin: 0 auto 48px;
+    padding: 28px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    border-radius: 20px;
+  }
+  .design-system h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #C76BFF;
+  }
+  .colors-grid {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .color-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .color-swatch {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .color-label {
+    font-size: 10px;
+    color: #6B6B8A;
+  }
+  .font-info {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .font-info span {
+    font-size: 13px;
+    color: #6B6B8A;
+  }
+  .font-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1A1A2E;
+  }
+
+  .screens-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .screen-card {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(123, 47, 191, 0.12);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  }
+  .screen-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(123, 47, 191, 0.3);
+    box-shadow: 0 8px 32px rgba(123, 47, 191, 0.12);
+  }
+
+  .screen-preview {
+    width: 100%;
+    height: 420px;
+    overflow: hidden;
+    position: relative;
+    background: #EDEDF4;
+    border-bottom: 1px solid rgba(123, 47, 191, 0.08);
+  }
+  .screen-preview iframe {
+    width: 390px;
+    height: 844px;
+    border: none;
+    transform: scale(0.52);
+    transform-origin: top left;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: -101px;
+  }
+
+  .screen-info {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(123, 47, 191, 0.08);
+  }
+  .screen-number {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7B2FBF;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .screen-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .screen-desc {
+    font-size: 12px;
+    color: #6B6B8A;
+    margin-top: 4px;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 60px;
+    padding: 24px;
+    color: #6B6B8A;
+    font-size: 12px;
+  }
+  .footer a {
+    color: #7B2FBF;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header-section">
+    <div class="logo">VINKULUS</div>
+    <div class="subtitle">App Layout Guide V2 — Light Theme + Glassmorphism</div>
+    <div class="badge">9 TELAS</div>
+  </div>
+
+  <div class="design-system">
+    <h2>Design System</h2>
+    <div class="colors-grid">
+      <div class="color-chip">
+        <div class="color-swatch" style="background: #7B2FBF;"></div>
+        <div class="color-label">#7B2FBF</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: #C76BFF;"></div>
+        <div class="color-label">#C76BFF</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: linear-gradient(135deg, #7B2FBF, #C76BFF);"></div>
+        <div class="color-label">Gradient</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: #BBFF00;"></div>
+        <div class="color-label">#BBFF00</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: #08080E;"></div>
+        <div class="color-label">#08080E</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: rgba(20,20,42,0.7); backdrop-filter: blur(10px);"></div>
+        <div class="color-label">Glass</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: #14142A;"></div>
+        <div class="color-label">#14142A</div>
+      </div>
+      <div class="color-chip">
+        <div class="color-swatch" style="background: #FF6B6B;"></div>
+        <div class="color-label">#FF6B6B</div>
+      </div>
+    </div>
+    <div class="font-info">
+      <span class="font-name">Sora</span>
+      <span class="font-name" style="margin-left:16px">Inter</span>
+      <span>Glassmorphism + Blur</span>
+      <span>Border Radius: 20px (cards) / 50px (pills)</span>
+    </div>
+  </div>
+
+  <div class="screens-grid">
+    <a class="screen-card" href="01-mapa-home.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="01-mapa-home.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 01</div>
+        <div class="screen-name">Mapa (Home)</div>
+        <div class="screen-desc">Tela principal com mapa, localização do usuário e navegação inferior</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="02-local-no-mapa.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="02-local-no-mapa.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 02</div>
+        <div class="screen-name">Local no Mapa</div>
+        <div class="screen-desc">Bottom sheet com detalhes do local selecionado no mapa</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="03-cadastrar-local.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="03-cadastrar-local.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 03</div>
+        <div class="screen-name">Cadastrar Local</div>
+        <div class="screen-desc">Formulário para cadastro de novos locais no mapa</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="04-meus-locais.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="04-meus-locais.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 04</div>
+        <div class="screen-name">Meus Locais</div>
+        <div class="screen-desc">Lista de locais salvos com busca e filtros por categoria</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="05-detalhe-local.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="05-detalhe-local.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 05</div>
+        <div class="screen-name">Detalhe do Local</div>
+        <div class="screen-desc">Página do local com promoções, frequentadores e mapa</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="06-perfil.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="06-perfil.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 06</div>
+        <div class="screen-name">Perfil</div>
+        <div class="screen-desc">Perfil do usuário com foto, configurações e preferências</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="07-chat-grupo-vazio.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="07-chat-grupo-vazio.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 07</div>
+        <div class="screen-name">Chat — Grupo Vazio</div>
+        <div class="screen-desc">Estado vazio do chat de grupo com modo somente leitura</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="08-chat-grupo-mensagens.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="08-chat-grupo-mensagens.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 08</div>
+        <div class="screen-name">Chat — Mensagens</div>
+        <div class="screen-desc">Chat ativo com mensagens, aulas ao vivo e input</div>
+      </div>
+    </a>
+
+    <a class="screen-card" href="09-frequentadores.html" target="_blank">
+      <div class="screen-preview">
+        <iframe src="09-frequentadores.html" loading="lazy"></iframe>
+      </div>
+      <div class="screen-info">
+        <div class="screen-number">Tela 09</div>
+        <div class="screen-name">Frequentadores</div>
+        <div class="screen-desc">Lista de pessoas frequentando um local com status online</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="footer">
+    Layout Guide criado para <a href="https://vinkulus.com.br" target="_blank">Vinkulus</a> — Referência visual para desenvolvimento front-end
+  </div>
+
+</body>
+</html>

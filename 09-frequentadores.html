@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Frequentadores — Vinkulus</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #000000;
+    color: #1A1A2E;
+    width: 390px;
+    height: 844px;
+    margin: 0 auto;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  body::-webkit-scrollbar { width: 0; }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    width: 280px; height: 280px;
+    background: rgba(123, 47, 191, 0.06);
+    top: -80px; left: -60px;
+  }
+  .orb-2 {
+    width: 220px; height: 220px;
+    background: rgba(199, 107, 255, 0.06);
+    bottom: -40px; right: -80px;
+  }
+
+  /* Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(123, 47, 191, 0.1);
+    padding: 16px 16px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+  }
+  .header-back {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(123, 47, 191, 0.06);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: 1px solid rgba(123, 47, 191, 0.1);
+  }
+  .header-back svg { width: 18px; height: 18px; stroke: #1A1A2E; fill: none; stroke-width: 2; }
+  .header-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1A1A2E;
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    padding: 16px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Location card */
+  .location-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .location-pin {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: rgba(123,47,191,0.1);
+    border: 1px solid rgba(123,47,191,0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .location-pin svg { width: 20px; height: 20px; stroke: #C76BFF; fill: none; stroke-width: 2; }
+  .location-info { flex: 1; min-width: 0; }
+  .location-name {
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1A1A2E;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    background: #FF4444;
+    border-radius: 50%;
+    animation: pulse-live 1.5s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse-live {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,68,68,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(255,68,68,0); }
+  }
+  .live-label {
+    font-size: 10px;
+    color: #FF6666;
+    font-weight: 500;
+  }
+  .location-sub { font-size: 12px; color: #6B6B8A; margin-top: 2px; }
+  .location-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .people-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    background: rgba(123,47,191,0.1);
+    border: 1px solid rgba(123,47,191,0.15);
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7B2FBF;
+  }
+
+  /* Section title */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1A1A2E;
+  }
+  .section-count {
+    font-size: 12px;
+    color: #6B6B8A;
+  }
+
+  /* Sort pills */
+  .sort-pills {
+    display: flex;
+    gap: 8px;
+  }
+  .sort-pill {
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    background: rgba(255, 255, 255, 0.75);
+    color: #6B6B8A;
+    font-family: 'Inter', sans-serif;
+  }
+  .sort-pill.active {
+    background: linear-gradient(135deg, #7B2FBF, #C76BFF);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 12px rgba(123,47,191,0.3);
+  }
+
+  /* People list */
+  .people-list {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    overflow: hidden;
+  }
+  .person-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .person-card + .person-card {
+    border-top: 1px solid rgba(123, 47, 191, 0.06);
+  }
+
+  .person-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .avatar-gradient-1 { background: linear-gradient(135deg, #7B2FBF, #C76BFF); }
+  .avatar-gradient-2 { background: linear-gradient(135deg, #2F6FBF, #6BB5FF); }
+  .avatar-gradient-3 { background: linear-gradient(135deg, #BF2F7B, #FF6BC7); }
+  .avatar-gradient-4 { background: linear-gradient(135deg, #2FBF7B, #6BFFC7); }
+  .avatar-gradient-5 { background: linear-gradient(135deg, #BF8F2F, #FFCF6B); }
+
+  .person-info { flex: 1; min-width: 0; }
+  .person-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1A1A2E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .person-meta {
+    font-size: 12px;
+    color: #6B6B8A;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .person-meta .dot-sep {
+    width: 3px; height: 3px;
+    background: #B0B0C8;
+    border-radius: 50%;
+  }
+
+  .person-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Status dots */
+  .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .status-online { background: #4ADE80; box-shadow: 0 0 6px rgba(74,222,128,0.4); }
+  .status-recent { border: 2px solid #4ADE80; background: transparent; }
+  .status-offline { background: #B0B0C8; }
+
+  .here-now-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    background: rgba(123,47,191,0.1);
+    border: 1px solid rgba(123,47,191,0.15);
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #7B2FBF;
+    white-space: nowrap;
+  }
+  .here-now-badge .dot-g {
+    width: 6px; height: 6px;
+    background: #7B2FBF;
+    border-radius: 50%;
+    animation: pulse-live 1.5s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </div>
+  <div class="header-title">Frequentadores</div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- Location card -->
+  <div class="location-card">
+    <div class="location-pin">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </div>
+    <div class="location-info">
+      <div class="location-name">
+        Kod Security
+        <span class="live-dot"></span>
+      </div>
+      <div class="location-sub" style="display:flex;align-items:center;gap:4px;">
+        Outro
+        <span style="margin-left:4px;" class="live-label">Ao vivo agora</span>
+      </div>
+    </div>
+    <div class="location-right">
+      <div class="people-badge">19 pessoas</div>
+    </div>
+  </div>
+
+  <!-- Section -->
+  <div class="section-header">
+    <div class="section-title">Pessoas neste local</div>
+    <div class="section-count">5</div>
+  </div>
+
+  <!-- Sort pills -->
+  <div class="sort-pills">
+    <div class="sort-pill active">Recentes</div>
+    <div class="sort-pill">Frequentes</div>
+    <div class="sort-pill">Proximos</div>
+  </div>
+
+  <!-- People list -->
+  <div class="people-list">
+
+    <!-- Person 1 -->
+    <div class="person-card">
+      <div class="person-avatar avatar-gradient-1">P</div>
+      <div class="person-info">
+        <div class="person-name">posto xandao</div>
+        <div class="person-meta">
+          44 anos
+          <span class="dot-sep"></span>
+          Visto ha 34d
+        </div>
+      </div>
+      <div class="person-right">
+        <div class="status-dot status-online"></div>
+      </div>
+    </div>
+
+    <!-- Person 2 -->
+    <div class="person-card">
+      <div class="person-avatar avatar-gradient-2">F</div>
+      <div class="person-info">
+        <div class="person-name">Frederico Moreira</div>
+        <div class="person-meta">
+          38 anos
+          <span class="dot-sep"></span>
+          Visto ha 34d
+        </div>
+      </div>
+      <div class="person-right">
+        <div class="status-dot status-online"></div>
+      </div>
+    </div>
+
+    <!-- Person 3 -->
+    <div class="person-card">
+      <div class="person-avatar avatar-gradient-3">P</div>
+      <div class="person-info">
+        <div class="person-name">Paula pacheco</div>
+        <div class="person-meta">
+          36 anos
+          <span class="dot-sep"></span>
+          Visto ha 34d
+        </div>
+      </div>
+      <div class="person-right">
+        <div class="status-dot status-online"></div>
+      </div>
+    </div>
+
+    <!-- Person 4 -->
+    <div class="person-card">
+      <div class="person-avatar avatar-gradient-4">A</div>
+      <div class="person-info">
+        <div class="person-name">Ana Beatriz Falcao</div>
+        <div class="person-meta">
+          41 anos
+          <span class="dot-sep"></span>
+          Visto ha 34d
+        </div>
+      </div>
+      <div class="person-right">
+        <div class="status-dot status-recent"></div>
+      </div>
+    </div>
+
+    <!-- Person 5 -->
+    <div class="person-card">
+      <div class="person-avatar avatar-gradient-5">C</div>
+      <div class="person-info">
+        <div class="person-name">Carlos Mendes</div>
+        <div class="person-meta">
+          29 anos
+          <span class="dot-sep"></span>
+          Visto ha 2h
+        </div>
+      </div>
+      <div class="person-right">
+        <div class="status-dot status-online" style="background:#4ADE80;box-shadow:0 0 6px rgba(74,222,128,0.4);"></div>
+        <div class="here-now-badge">
+          <span class="dot-g"></span>
+          Aqui agora
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

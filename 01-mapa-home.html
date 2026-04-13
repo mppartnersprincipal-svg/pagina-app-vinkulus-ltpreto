@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vinkulus - Mapa Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html {
+    font-family: 'Sora', sans-serif;
+    background: #000000;
+    color: #1A1A2E;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    width: 390px;
+    height: 844px;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+    font-family: 'Sora', sans-serif;
+    background: #000000;
+    color: #1A1A2E;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    width: 100%;
+    height: 54px;
+    background: transparent;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 8px;
+    position: absolute;
+    top: 0;
+    z-index: 20;
+  }
+  .status-bar .time {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #1A1A2E;
+  }
+  .status-bar .notch {
+    width: 120px;
+    height: 28px;
+    background: #000;
+    border-radius: 0 0 18px 18px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .status-bar .icons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .status-bar .icons svg { width: 17px; height: 17px; fill: #1A1A2E; }
+
+  /* Search Bar */
+  .search-bar {
+    position: absolute;
+    top: 62px;
+    left: 20px;
+    right: 20px;
+    z-index: 15;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    border-radius: 50px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    transition: border-color 0.3s ease;
+  }
+  .search-bar:hover {
+    border-color: rgba(123, 47, 191, 0.25);
+  }
+  .search-bar svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .search-bar span {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #9090A8;
+    font-weight: 400;
+  }
+
+  /* Map Area */
+  .map-container {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  /* Ambient gradient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .orb-1 {
+    width: 300px;
+    height: 300px;
+    background: rgba(123, 47, 191, 0.06);
+    top: -80px;
+    right: -100px;
+  }
+  .orb-2 {
+    width: 250px;
+    height: 250px;
+    background: rgba(199, 107, 255, 0.06);
+    bottom: 120px;
+    left: -80px;
+  }
+  .orb-3 {
+    width: 200px;
+    height: 200px;
+    background: rgba(123, 47, 191, 0.06);
+    top: 40%;
+    right: -60px;
+  }
+
+  /* Grid lines to simulate map */
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .map-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Simulated road lines */
+  .map-road-h {
+    position: absolute;
+    height: 3px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 2px;
+    z-index: 3;
+  }
+  .map-road-v {
+    position: absolute;
+    width: 3px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 2px;
+    z-index: 3;
+  }
+  .map-road-diag {
+    position: absolute;
+    height: 3px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 2px;
+    z-index: 3;
+    transform-origin: left center;
+  }
+
+  /* Street name labels */
+  .street-label {
+    position: absolute;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    color: rgba(100, 100, 140, 0.4);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* User Location Pin */
+  .user-pin-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+  }
+
+  /* Pulse animation */
+  .location-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(123, 47, 191, 0.1);
+    animation: pulse 2.5s ease-out infinite;
+  }
+  .location-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: rgba(123, 47, 191, 0.15);
+    animation: pulse 2.5s ease-out infinite 0.4s;
+  }
+  @keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+  }
+
+  .user-pin {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #7B2FBF, #C76BFF);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 24px rgba(123, 47, 191, 0.4), 0 0 40px rgba(123, 47, 191, 0.12);
+    border: 2px solid rgba(255,255,255,0.5);
+    z-index: 2;
+  }
+  .user-pin svg {
+    width: 22px;
+    height: 22px;
+    stroke: #FFFFFF;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  /* Other location pins */
+  .other-pin {
+    position: absolute;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .other-pin-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+  }
+  .other-pin-dot svg {
+    width: 14px;
+    height: 14px;
+    stroke: #6B6B8A;
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .other-pin-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    color: #6B6B8A;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+
+  /* Floating Action Buttons */
+  .fab-group {
+    position: absolute;
+    right: 20px;
+    bottom: 104px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 12;
+  }
+  .fab {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(123, 47, 191, 0.1);
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .fab:hover {
+    transform: scale(1.05);
+  }
+  .fab:active {
+    transform: scale(0.95);
+  }
+  .fab-purple {
+    background: linear-gradient(135deg, #7B2FBF, #C76BFF);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 8px 32px rgba(123, 47, 191, 0.3), 0 0 40px rgba(123, 47, 191, 0.1);
+  }
+  .fab-glass {
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .fab svg {
+    width: 22px;
+    height: 22px;
+    stroke: #6B6B8A;
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .fab-purple svg {
+    stroke: #FFFFFF;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 88px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    z-index: 15;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    min-width: 56px;
+    transition: transform 0.2s ease;
+    position: relative;
+  }
+  .nav-item:active { transform: scale(0.9); }
+  .nav-icon {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .nav-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke: #9090A8;
+    fill: none;
+    stroke-width: 1.5;
+    transition: all 0.2s ease;
+  }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: #9090A8;
+    letter-spacing: 0.3px;
+    transition: color 0.2s ease;
+  }
+
+  /* Active nav item */
+  .nav-item.active .nav-icon svg {
+    stroke: url(#navGrad);
+    fill: url(#navGrad);
+    stroke-width: 0;
+  }
+  .nav-item.active .nav-label {
+    color: #7B2FBF;
+    font-weight: 600;
+  }
+  .nav-item.active .nav-icon::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    background: #7B2FBF;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(123, 47, 191, 0.4);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(135deg, #7B2FBF, #C76BFF);
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* SVG gradient definition */
+  .svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- SVG Gradient Defs -->
+<svg class="svg-defs">
+  <defs>
+    <linearGradient id="navGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7B2FBF"/>
+      <stop offset="100%" stop-color="#C76BFF"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- Map -->
+<div class="map-container">
+  <!-- Ambient orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="map-grid"></div>
+
+  <!-- Simulated roads -->
+  <div class="map-road-h" style="top: 25%; left: 0; width: 100%;"></div>
+  <div class="map-road-h" style="top: 50%; left: 8%; width: 65%;"></div>
+  <div class="map-road-h" style="top: 72%; left: 15%; width: 85%;"></div>
+  <div class="map-road-v" style="left: 28%; top: 0; height: 100%;"></div>
+  <div class="map-road-v" style="left: 62%; top: 12%; height: 65%;"></div>
+  <div class="map-road-v" style="left: 85%; top: 25%; height: 50%;"></div>
+  <!-- Diagonal road -->
+  <div class="map-road-diag" style="top: 38%; left: 10%; width: 55%; transform: rotate(-22deg);"></div>
+
+  <!-- Street labels -->
+  <div class="street-label" style="top: 24%; left: 35%; transform: translateY(-12px);">Av. Sao Paulo</div>
+  <div class="street-label" style="top: 49%; left: 12%; transform: translateY(-12px);">R. Fortaleza</div>
+  <div class="street-label" style="top: 12%; left: 29%; transform: rotate(-90deg) translateX(-20px);">R. Curitiba</div>
+
+  <!-- Other location pins -->
+  <div class="other-pin" style="top: 30%; left: 22%;">
+    <div class="other-pin-dot">
+      <svg viewBox="0 0 24 24"><path d="M3 21h18M9 8h10M9 12h10M9 16h10M5 8h.01M5 12h.01M5 16h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="other-pin-label">Farmacia</span>
+  </div>
+  <div class="other-pin" style="top: 60%; left: 70%;">
+    <div class="other-pin-dot">
+      <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="other-pin-label">Mercado</span>
+  </div>
+  <div class="other-pin" style="top: 22%; left: 72%;">
+    <div class="other-pin-dot">
+      <svg viewBox="0 0 24 24"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="other-pin-label">Escola</span>
+  </div>
+
+  <!-- User Pin -->
+  <div class="user-pin-container">
+    <div class="location-pulse"></div>
+    <div class="user-pin">
+      <!-- Heroicon: user outline -->
+      <svg viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <!-- Floating Action Buttons -->
+  <div class="fab-group">
+    <button class="fab fab-purple">
+      <!-- Heroicon: map-pin outline -->
+      <svg viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="fab fab-glass">
+      <!-- Heroicon: arrow-path outline -->
+      <svg viewBox="0 0 24 24"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.992 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span class="time">9:41</span>
+  <div class="notch"></div>
+  <div class="icons">
+    <svg viewBox="0 0 24 24"><path d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" stroke-linecap="round" stroke-linejoin="round" stroke="#1A1A2E" stroke-width="1.5" fill="none"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M21 10.5h.375c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125H21M3.75 18h15A2.25 2.25 0 0021 15.75v-6a2.25 2.25 0 00-2.25-2.25h-15A2.25 2.25 0 001.5 9.75v6A2.25 2.25 0 003.75 18z" stroke-linecap="round" stroke-linejoin="round" stroke="#1A1A2E" stroke-width="1.5" fill="none"/></svg>
+  </div>
+</div>
+
+<!-- Search Bar -->
+<div class="search-bar">
+  <svg viewBox="0 0 24 24" stroke="#9090A8" fill="none" stroke-width="1.5"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>Buscar locais ou pessoas...</span>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <!-- Mapa (active) -->
+  <div class="nav-item active">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" stroke-linecap="round" stroke-linejoin="round" fill="url(#navGrad)" stroke="none"/></svg>
+    </div>
+    <span class="nav-label">Mapa</span>
+  </div>
+  <!-- Locais -->
+  <div class="nav-item">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="nav-label">Locais</span>
+  </div>
+  <!-- Grupos -->
+  <div class="nav-item">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24"><path d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="nav-label">Grupos</span>
+  </div>
+  <!-- Chat -->
+  <div class="nav-item">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24"><path d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="nav-label">Chat</span>
+  </div>
+  <!-- Perfil -->
+  <div class="nav-item">
+    <div class="nav-icon">
+      <svg viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="nav-label">Perfil</span>
+  </div>
+</div>
+
+</body>
+</html>

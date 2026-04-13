@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Meus Locais — Vinkulus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #000000;
+      color: #1A1A2E;
+      width: 390px;
+      min-height: 844px;
+      margin: 0 auto;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 90px;
+    }
+
+    h1, h2, h3, .name, .chip {
+      font-family: 'Sora', sans-serif;
+    }
+
+    /* ── Ambient Orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 {
+      width: 250px; height: 250px;
+      background: rgba(123, 47, 191, 0.06);
+      top: -60px; left: -80px;
+    }
+    .orb-2 {
+      width: 200px; height: 200px;
+      background: rgba(199, 107, 255, 0.04);
+      bottom: 120px; right: -60px;
+    }
+    .orb-3 {
+      width: 180px; height: 180px;
+      background: rgba(123, 47, 191, 0.06);
+      bottom: 300px; left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 16px 20px;
+      padding-top: 54px;
+      z-index: 2;
+    }
+    .header .back,
+    .header .filter {
+      position: absolute;
+      top: 54px;
+      width: 38px; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(123, 47, 191, 0.1);
+      border-radius: 12px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    }
+    .header .back { left: 20px; }
+    .header .filter { right: 20px; }
+    .header .back:active,
+    .header .filter:active { transform: scale(0.93); }
+    .header .back svg,
+    .header .filter svg { width: 20px; height: 20px; color: #1A1A2E; }
+    .header h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: #1A1A2E;
+    }
+
+    /* ── Search Bar ── */
+    .search-bar {
+      margin: 16px 20px 0;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(123, 47, 191, 0.1);
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      gap: 12px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+      position: relative;
+      z-index: 2;
+    }
+    .search-bar:focus-within {
+      border-color: rgba(123, 47, 191, 0.4);
+      box-shadow: 0 0 24px rgba(123, 47, 191, 0.1), 0 4px 24px rgba(0,0,0,0.06);
+    }
+    .search-bar svg { width: 18px; height: 18px; flex-shrink: 0; color: #9090A8; }
+    .search-bar input {
+      background: none;
+      border: none;
+      outline: none;
+      color: #1A1A2E;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      width: 100%;
+    }
+    .search-bar input::placeholder { color: #9090A8; }
+
+    /* ── Filter Chips ── */
+    .chips-scroll {
+      display: flex;
+      gap: 10px;
+      padding: 18px 20px 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      z-index: 2;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 9px 22px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid rgba(123, 47, 191, 0.1);
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #6B6B8A;
+      cursor: pointer;
+      transition: all .25s;
+      font-family: 'Sora', sans-serif;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    }
+    .chip:active { transform: scale(0.95); }
+    .chip.active {
+      background: linear-gradient(135deg, #7B2FBF, #C76BFF);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 0 24px rgba(123, 47, 191, 0.2);
+    }
+
+    /* ── Cards List ── */
+    .cards {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .loc-card {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(123, 47, 191, 0.1);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(123, 47, 191, 0.08);
+      transition: transform .2s ease, box-shadow .2s ease;
+      cursor: pointer;
+    }
+    .loc-card:active {
+      transform: scale(0.975);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08), 0 0 0 1px rgba(123, 47, 191, 0.08);
+    }
+
+    .card-banner {
+      padding: 20px 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+    .card-banner.coral {
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    .card-banner.green {
+      background: linear-gradient(135deg, rgba(255, 165, 50, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    .card-banner.blue {
+      background: linear-gradient(135deg, rgba(80, 160, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .card-banner .pin-icon {
+      width: 40px; height: 40px;
+      background: rgba(123, 47, 191, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(123, 47, 191, 0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-banner .pin-icon svg { width: 20px; height: 20px; }
+    .card-banner .info { display: flex; flex-direction: column; gap: 6px; }
+    .card-banner .name {
+      font-family: 'Sora', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: #1A1A2E;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 600;
+      width: fit-content;
+      font-family: 'Sora', sans-serif;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .badge.coral {
+      background: rgba(255, 107, 107, 0.12);
+      color: #D94444;
+      border: 1px solid rgba(255, 107, 107, 0.15);
+    }
+    .badge.green {
+      background: rgba(80, 200, 120, 0.12);
+      color: #2E8B4A;
+      border: 1px solid rgba(80, 200, 120, 0.15);
+    }
+    .badge.blue {
+      background: rgba(80, 160, 255, 0.12);
+      color: #2B72CC;
+      border: 1px solid rgba(80, 160, 255, 0.15);
+    }
+
+    .card-body {
+      padding: 0 18px 14px;
+    }
+    .card-body .desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: #6B6B8A;
+      line-height: 1.55;
+    }
+    .card-body .coords {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #9090A8;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Card Meta Row ── */
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      padding: 0 18px 16px;
+    }
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 50px;
+      background: rgba(123, 47, 191, 0.04);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(123, 47, 191, 0.08);
+      font-size: 11px;
+      font-weight: 500;
+      color: #6B6B8A;
+    }
+    .meta-pill svg { width: 12px; height: 12px; }
+    .meta-pill .star { color: #D4A800; }
+
+    /* ── Bottom Nav ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 390px;
+      height: 76px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: 10px;
+      z-index: 100;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: #9090A8; font-size: 10px; cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: #7B2FBF; }
+    .nav-item svg { width: 22px; height: 22px; }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="back">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </div>
+    <h1>Meus Locais</h1>
+    <div class="filter">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" placeholder="Buscar locais...">
+  </div>
+
+  <!-- Category Chips -->
+  <div class="chips-scroll">
+    <div class="chip active">Todas</div>
+    <div class="chip">Restaurante</div>
+    <div class="chip">Bar</div>
+    <div class="chip">Balada</div>
+    <div class="chip">Caf&eacute;</div>
+    <div class="chip">Outro</div>
+  </div>
+
+  <!-- Location Cards -->
+  <div class="cards">
+
+    <!-- Card 1: Kod Security -->
+    <div class="loc-card">
+      <div class="card-banner coral">
+        <div class="pin-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="#7B2FBF" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <div class="info">
+          <span class="name">Kod Security</span>
+          <span class="badge coral">Outro</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="desc">Empresa de seguran&ccedil;a de port&atilde;o eletr&ocirc;nico</div>
+        <div class="coords">-16.724510, -49.260830</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-pill">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/></svg>
+          350m
+        </div>
+        <div class="meta-pill">
+          <span class="star">&#9733;</span> 4.2
+        </div>
+        <div class="meta-pill">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          12 pessoas
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Restaurante do Ze -->
+    <div class="loc-card">
+      <div class="card-banner green">
+        <div class="pin-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="#7B2FBF" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <div class="info">
+          <span class="name">Restaurante do Z&eacute;</span>
+          <span class="badge green">Restaurante</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="desc">Comida caseira mineira</div>
+        <div class="coords">-16.680240, -49.256120</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-pill">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/></svg>
+          1.2km
+        </div>
+        <div class="meta-pill">
+          <span class="star">&#9733;</span> 4.7
+        </div>
+        <div class="meta-pill">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          8 pessoas
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Bar do Joao -->
+    <div class="loc-card">
+      <div class="card-banner blue">
+        <div class="pin-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="#7B2FBF" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <div class="info">
+          <span class="name">Bar do Jo&atilde;o</span>
+          <span class="badge blue">Bar</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="desc">Drinks artesanais e m&uacute;sica ao vivo</div>
+        <div class="coords">-16.690100, -49.270500</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-pill">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/></svg>
+          780m
+        </div>
+        <div class="meta-pill">
+          <span class="star">&#9733;</span> 4.5
+        </div>
+        <div class="meta-pill">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          23 pessoas
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4"/></svg>
+      <span>Inicio</span>
+    </div>
+    <div class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+      <span>Explorar</span>
+    </div>
+    <div class="nav-item active">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0L6.343 16.657a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Locais</span>
+    </div>
+    <div class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      <span>Perfil</span>
+    </div>
+  </div>
+
+</body>
+</html>
